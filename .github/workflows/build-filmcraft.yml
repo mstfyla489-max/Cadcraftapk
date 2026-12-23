@@ -1,0 +1,53 @@
+name: Build FilmCraft APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/build-filmcraft.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Download the official web build and verify it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.21.1 -R storytold/filmcraft \
+            -p 'filmcraft-web-*.zip' -p SHA256SUMS.txt
+          sha256sum -c --ignore-missing SHA256SUMS.txt
+          unzip -q filmcraft-web-*.zip -d unpacked
+          index=$(find unpacked -name index.html | head -n 1)
+          test -n "$index"
+          mkdir app
+          cp -r "$(dirname "$index")" app/www
+
+      - name: Wrap it as an Android app
+        working-directory: app
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install -D @capacitor/cli@7
+          npx cap init FilmCraft com.example.filmcraft --web-dir www
+          npx cap add android
+
+      - name: Build APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: filmcraft-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
