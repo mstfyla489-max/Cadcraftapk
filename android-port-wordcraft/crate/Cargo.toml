@@ -14,8 +14,10 @@ wordcraft-ui-egui = { workspace = true }
 craft = { workspace = true, features = ["ui", "platform", "window", "dialogs"] }
 egui = { workspace = true }
 log = { workspace = true }
+serde_json = { workspace = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
-eframe = { workspace = true, features = ["default_fonts", "wgpu", "android-native-activity"] }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "persistence", "android-native-activity"] }
 winit = { version = "0.30", default-features = false, features = ["android-native-activity"] }
 android_logger = "0.15"
+jni = "0.21"

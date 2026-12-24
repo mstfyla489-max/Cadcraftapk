@@ -26,6 +26,16 @@ jobs:
           ref: b076417b5880bd4154bd22f00695b1d28c6bea83
           path: craft-fonts
           lfs: true
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-i18n
+          ref: 02f5956811881daad9ea25c87501671b1e140a97
+          path: craft-i18n
+      # One signing key for every build, so a new version installs over the old one.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -42,6 +52,7 @@ jobs:
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
           export CRAFT_FONTS_DIR="$GITHUB_WORKSPACE/craft-fonts" CRAFT_FONTS_REQUIRED=1
+          export CRAFT_I18N_DIR="$GITHUB_WORKSPACE/craft-i18n" CRAFT_I18N_REQUIRED=1
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           cargo ndk -t arm64-v8a --platform 28 -o ../port/android-port-wordcraft/gradle/app/src/main/jniLibs build --release -p wordcraft-android
       - name: Package the APK
