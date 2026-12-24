@@ -1,0 +1,23 @@
+name: Publish WordCraft APK
+
+# Puts an already built APK on the Releases page, so it downloads without unzipping.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/release-wordcraft.yml"]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh run download 51627600449 -n wordcraft-native-apk
+          mv app-debug.apk WordCraft-Native.apk
+          gh release create wordcraft-native-1 WordCraft-Native.apk --target "$GITHUB_SHA" --title "WordCraft Native for Android" --notes "Unofficial experimental Android port of storytold/wordcraft."
