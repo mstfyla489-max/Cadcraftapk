@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
 [dependencies]
 wordcraft-engine = { workspace = true }
 wordcraft-ui-egui = { workspace = true }
-craft = { workspace = true, features = ["ui", "platform", "window"] }
+craft = { workspace = true, features = ["ui", "platform", "window", "dialogs"] }
 egui = { workspace = true }
 log = { workspace = true }
 
