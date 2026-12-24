@@ -31,6 +31,7 @@ jobs:
         working-directory: src
         run: |
           cp -r ../port/android-port/crate apps/cadcraft-android
+          python3 ../port/android-port/patch.py
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
